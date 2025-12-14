@@ -1,0 +1,896 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pro Chess One - طراحی حسام الدین</title>
+    <style>
+        :root {
+            --bg-light: linear-gradient(135deg, #0078d7 0%, #1a9fff 100%);
+            --bg-dark: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            --win11-card-light: rgba(255, 255, 255, 0.8);
+            --win11-card-dark: rgba(30, 30, 30, 0.8);
+            --text-light: #000;
+            --text-dark: #fff;
+            --primary: #0078d4;
+            --accent: #1a9fff;
+            --dark-square: #779556;
+            --light-square: #ebecd0;
+            --highlight: rgba(0, 120, 212, 0.3);
+            --danger: #e63946;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: var(--bg-light);
+            color: var(--text-light);
+            min-height: 100vh;
+            transition: all 0.3s ease;
+            overflow-x: hidden;
+        }
+
+        body.dark-mode {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        /* نوار وظیفه */
+        .taskbar {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            height: 48px;
+            background: rgba(32, 32, 32, 0.8);
+            backdrop-filter: blur(20px);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0 20px;
+            z-index: 1000;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .start-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 16px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            padding: 8px 12px;
+            border-radius: 4px;
+            transition: all 0.2s;
+        }
+
+        .start-btn:hover {
+            background: rgba(255, 255, 255, 0.1);
+        }
+
+        .time-display {
+            color: white;
+            font-size: 14px;
+            font-family: 'Segoe UI', sans-serif;
+        }
+
+        /* صفحه اصلی */
+        .main-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+            padding-bottom: 68px;
+        }
+
+        .main-card {
+            background: var(--win11-card-light);
+            backdrop-filter: blur(20px);
+            border-radius: 8px;
+            padding: 30px;
+            width: 100%;
+            max-width: 800px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            margin: 20px auto;
+        }
+
+        body.dark-mode .main-card {
+            background: var(--win11-card-dark);
+        }
+
+        .game-title {
+            font-size: 2.5rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--primary);
+        }
+
+        .game-subtitle {
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+            opacity: 0.8;
+        }
+
+        /* نکته آموزشی */
+        .tip-container {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 20px;
+            margin: 20px 0;
+            border-left: 4px solid var(--primary);
+        }
+
+        .tip-title {
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .tip-content {
+            line-height: 1.6;
+        }
+
+        /* تنظیمات */
+        .settings-container {
+            width: 100%;
+        }
+
+        .setting-group {
+            margin-bottom: 25px;
+        }
+
+        .setting-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+        }
+
+        .setting-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .option {
+            display: flex;
+            align-items: center;
+            padding: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .option:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        .option input {
+            margin-left: 10px;
+        }
+
+        /* دکمه‌ها */
+        .btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 6px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 16px;
+        }
+
+        .btn:hover {
+            background: var(--accent);
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: var(--danger);
+        }
+
+        .btn-danger:hover {
+            background: #d62839;
+        }
+
+        /* صفحه بازی */
+        .game-screen {
+            display: none;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 68px 20px 20px;
+            width: 100%;
+        }
+
+        .chessboard {
+            display: grid;
+            grid-template-columns: repeat(8, 1fr);
+            grid-template-rows: repeat(8, 1fr);
+            width: min(90vw, 90vh);
+            height: min(90vw, 90vh);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .square {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: min(6vw, 6vh);
+            cursor: pointer;
+            position: relative;
+            transition: all 0.2s;
+        }
+
+        .light {
+            background-color: var(--light-square);
+        }
+
+        .dark {
+            background-color: var(--dark-square);
+        }
+
+        .highlight {
+            background-color: var(--highlight);
+        }
+
+        .piece {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: transform 0.2s;
+            z-index: 2;
+            user-select: none;
+        }
+
+        .piece.selected {
+            transform: scale(1.1);
+            z-index: 3;
+        }
+
+        .white {
+            color: white;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .black {
+            color: black;
+            text-shadow: 1px 1px 2px rgba(255, 255, 255, 0.5);
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            width: min(90vw, 90vh);
+            margin-top: 20px;
+        }
+
+        .player-info {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px 20px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* حالت‌های نمایش */
+        .hidden {
+            display: none !important;
+        }
+
+        /* انیمیشن‌ها */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.3s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <!-- نوار وظیفه -->
+    <div class="taskbar">
+        <button class="start-btn" id="startBtn">
+            <span>شروع</span>
+        </button>
+        <div class="time-display" id="timeDisplay">
+            <!-- ساعت و تاریخ اینجا نمایش داده می‌شود -->
+        </div>
+    </div>
+
+    <!-- صفحه اصلی -->
+    <div class="main-container" id="mainMenu">
+        <div class="main-card fade-in">
+            <h1 class="game-title">Pro Chess One</h1>
+            <p class="game-subtitle">طراحی شده توسط حسام الدین - نسخه 1.5</p>
+            
+            <!-- نکته آموزشی -->
+            <div class="tip-container">
+                <div class="tip-title">
+                    <span>💡 نکته شطرنج</span>
+                </div>
+                <div class="tip-content" id="randomTip">
+                    در حال بارگذاری نکته آموزشی...
+                </div>
+            </div>
+
+            <!-- تنظیمات بازی -->
+            <div class="settings-container">
+                <div class="setting-group">
+                    <div class="setting-title" onclick="toggleSettings('difficulty')">
+                        <span>سطح دشواری</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="setting-options hidden" id="difficultyOptions">
+                        <label class="option">
+                            <input type="radio" name="difficulty" value="easy" checked onclick="selectDifficulty('easy')">
+                            <span>آسان (مناسب برای مبتدیان)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="difficulty" value="medium" onclick="selectDifficulty('medium')">
+                            <span>متوسط (چالش مناسب)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="difficulty" value="hard" onclick="selectDifficulty('hard')">
+                            <span>سخت (برای حرفه‌ای‌ها)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title" onclick="toggleSettings('time')">
+                        <span>زمان بازی</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="setting-options hidden" id="timeOptions">
+                        <label class="option">
+                            <input type="radio" name="time" value="5" onclick="selectTimeControl('5')">
+                            <span>۵ دقیقه (سریع)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="time" value="10" checked onclick="selectTimeControl('10')">
+                            <span>۱۰ دقیقه (استاندارد)</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="time" value="30" onclick="selectTimeControl('30')">
+                            <span>۳۰ دقیقه (طولانی)</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="setting-group">
+                    <div class="setting-title" onclick="toggleSettings('theme')">
+                        <span>ظاهر بازی</span>
+                        <span>▼</span>
+                    </div>
+                    <div class="setting-options hidden" id="themeOptions">
+                        <label class="option">
+                            <input type="radio" name="theme" value="light" checked onclick="changeTheme('light')">
+                            <span>تم روشن</span>
+                        </label>
+                        <label class="option">
+                            <input type="radio" name="theme" value="dark" onclick="changeTheme('dark')">
+                            <span>تم تیره</span>
+                        </label>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn" onclick="startGame()">
+                <span>شروع بازی</span>
+                <span>▶️</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- صفحه بازی -->
+    <div class="game-screen hidden" id="gameScreen">
+        <div class="chessboard" id="chessboard"></div>
+        
+        <div class="game-info">
+            <div class="player-info">
+                <span>شما (سفید)</span>
+            </div>
+            <div class="player-info">
+                <span>کامپیوتر (سیاه)</span>
+            </div>
+        </div>
+        
+        <button class="btn btn-danger" onclick="returnToMenu()">
+            <span>بازگشت به منو</span>
+        </button>
+    </div>
+
+    <script>
+        // متغیرهای بازی
+        let board = [];
+        let selectedPiece = null;
+        let validMoves = [];
+        let currentPlayer = 'white';
+        let gameOver = false;
+        let difficulty = 'medium';
+        let timeControl = 10;
+        let theme = 'light';
+
+        // نمادهای مهره‌ها
+        const pieceSymbols = {
+            'p': '♟', 'r': '♜', 'n': '♞', 'b': '♝', 'q': '♛', 'k': '♚',
+            'P': '♙', 'R': '♖', 'N': '♘', 'B': '♗', 'Q': '♕', 'K': '♔'
+        };
+
+        // نکات آموزشی
+        const chessTips = [
+            "کنترل مرکز صفحه کلید موفقیت در شطرنج است. سعی کنید حداقل دو خانه مرکزی را کنترل کنید.",
+            "قبل از حمله، مطمئن شوید شاه خود را در امنیت قرار داده‌اید. یک حمله ناموفق می‌تواند به شکست منجر شود.",
+            "سربازهای متصل (کنار هم) قوی‌تر از سربازهای ایزوله هستند. سعی کنید ساختار سربازهای خود را حفظ کنید.",
+            "همیشه به حرکات حریف پاسخ دهید. نادیده گرفتن تهدیدات حریف می‌تواند خطرناک باشد.",
+            "قلعه رفتن را به تعویق نیندازید. شاه در مرکز صفحه معمولاً در معرض خطر است.",
+            "مهره‌های خود را فعال کنید. یک فیل یا اسب در خانه اول ارزش چندانی ندارد.",
+            "هرگز وزیر را زود حرکت ندهید. حرکت زودهنگام وزیر می‌تواند باعث از دست رفتن آن شود."
+        ];
+
+        // نمایش نکته تصادفی
+        function showRandomTip() {
+            const randomIndex = Math.floor(Math.random() * chessTips.length);
+            document.getElementById('randomTip').textContent = chessTips[randomIndex];
+        }
+
+        // تغییر تنظیمات
+        function toggleSettings(id) {
+            const options = document.getElementById(id + 'Options');
+            options.classList.toggle('hidden');
+        }
+
+        // تغییر تم
+        function changeTheme(newTheme) {
+            theme = newTheme;
+            if (newTheme === 'dark') {
+                document.body.classList.add('dark-mode');
+            } else {
+                document.body.classList.remove('dark-mode');
+            }
+        }
+
+        // انتخاب سطح دشواری
+        function selectDifficulty(level) {
+            difficulty = level;
+            console.log('سطح دشواری تغییر کرد به:', level);
+        }
+
+        // انتخاب زمان بازی
+        function selectTimeControl(minutes) {
+            timeControl = parseInt(minutes);
+            console.log('زمان بازی تغییر کرد به:', minutes, 'دقیقه');
+        }
+
+        // شروع بازی
+        function startGame() {
+            console.log('شروع بازی با تنظیمات:', { difficulty, timeControl, theme });
+            
+            // مخفی کردن منوی اصلی
+            document.getElementById('mainMenu').classList.add('hidden');
+            
+            // نمایش صفحه بازی
+            document.getElementById('gameScreen').classList.remove('hidden');
+            
+            // مقداردهی اولیه صفحه
+            initBoard();
+            
+            // رندر صفحه شطرنج
+            renderBoard();
+            
+            console.log('بازی با موفقیت شروع شد. نوبت شماست (سفید)');
+        }
+
+        // بازگشت به منو
+        function returnToMenu() {
+            // مخفی کردن صفحه بازی
+            document.getElementById('gameScreen').classList.add('hidden');
+            
+            // نمایش منوی اصلی
+            document.getElementById('mainMenu').classList.remove('hidden');
+            
+            console.log('بازگشت به منوی اصلی');
+        }
+
+        // مقداردهی اولیه صفحه
+        function initBoard() {
+            board = [
+                ['r', 'n', 'b', 'q', 'k', 'b', 'n', 'r'],
+                ['p', 'p', 'p', 'p', 'p', 'p', 'p', 'p'],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['', '', '', '', '', '', '', ''],
+                ['P', 'P', 'P', 'P', 'P', 'P', 'P', 'P'],
+                ['R', 'N', 'B', 'Q', 'K', 'B', 'N', 'R']
+            ];
+        }
+
+        // رندر صفحه شطرنج
+        function renderBoard() {
+            const chessboard = document.getElementById('chessboard');
+            chessboard.innerHTML = '';
+
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const square = document.createElement('div');
+                    square.className = `square ${(row + col) % 2 === 0 ? 'light' : 'dark'}`;
+                    square.dataset.row = row;
+                    square.dataset.col = col;
+
+                    // هایلایت حرکات مجاز
+                    if (validMoves.some(move => move.row === row && move.col === col)) {
+                        square.classList.add('highlight');
+                    }
+
+                    if (board[row][col]) {
+                        const piece = document.createElement('div');
+                        piece.className = `piece ${board[row][col] === board[row][col].toUpperCase() ? 'white' : 'black'}`;
+                        piece.textContent = pieceSymbols[board[row][col]];
+                        
+                        // اگر مهره انتخاب شده است
+                        if (selectedPiece && selectedPiece.row === row && selectedPiece.col === col) {
+                            piece.classList.add('selected');
+                        }
+                        
+                        square.appendChild(piece);
+                    }
+
+                    square.addEventListener('click', () => handleSquareClick(row, col));
+                    chessboard.appendChild(square);
+                }
+            }
+        }
+
+        // مدیریت کلیک روی خانه‌ها
+        function handleSquareClick(row, col) {
+            if (gameOver || currentPlayer !== 'white') {
+                console.log('نوبت شما نیست یا بازی تمام شده است');
+                return;
+            }
+
+            const piece = board[row][col];
+            console.log(`کلیک روی خانه [${row},${col}] - مهره: ${piece || 'خالی'}`);
+
+            // اگر مهره‌ای انتخاب شده است
+            if (selectedPiece) {
+                // بررسی آیا حرکت مجاز است
+                const isValidMove = validMoves.some(move => 
+                    move.row === row && move.col === col
+                );
+
+                if (isValidMove) {
+                    console.log(`انجام حرکت از [${selectedPiece.row},${selectedPiece.col}] به [${row},${col}]`);
+                    // انجام حرکت
+                    makeMove(selectedPiece.row, selectedPiece.col, row, col);
+                    return;
+                }
+
+                // اگر روی مهره خودی دیگر کلیک شده
+                if (piece && piece === piece.toUpperCase()) {
+                    console.log(`انتخاب مهره جدید در [${row},${col}]`);
+                    selectedPiece = { row, col };
+                    validMoves = getValidMoves(row, col);
+                    renderBoard();
+                    return;
+                }
+            }
+
+            // اگر مهره سفید انتخاب شده و نوبت کاربر است
+            if (piece && piece === piece.toUpperCase()) {
+                console.log(`انتخاب مهره در [${row},${col}]`);
+                selectedPiece = { row, col };
+                validMoves = getValidMoves(row, col);
+                renderBoard();
+                return;
+            }
+
+            // اگر روی خانه خالی یا مهره حریف کلیک شده و مهره‌ای انتخاب نشده
+            console.log('عدم انتخاب مهره');
+            selectedPiece = null;
+            validMoves = [];
+            renderBoard();
+        }
+
+        // انجام حرکت
+        function makeMove(fromRow, fromCol, toRow, toCol) {
+            const piece = board[fromRow][fromCol];
+            const captured = board[toRow][toCol];
+            
+            console.log(`حرکت ${piece} از [${fromRow},${fromCol}] به [${toRow},${toCol}]`);
+            
+            // انجام حرکت
+            board[toRow][toCol] = piece;
+            board[fromRow][fromCol] = '';
+            
+            selectedPiece = null;
+            validMoves = [];
+            
+            // تغییر نوبت
+            currentPlayer = 'black';
+            
+            // رندر مجدد صفحه
+            renderBoard();
+            
+            console.log('نوبت کامپیوتر (سیاه)');
+            
+            // حرکت کامپیوتر
+            setTimeout(computerMove, 500);
+        }
+
+        // حرکت کامپیوتر
+        function computerMove() {
+            if (gameOver) {
+                console.log('بازی تمام شده است');
+                return;
+            }
+            
+            console.log('کامپیوتر در حال محاسبه حرکت...');
+            
+            // حرکت تصادفی ساده
+            const moves = [];
+            for (let row = 0; row < 8; row++) {
+                for (let col = 0; col < 8; col++) {
+                    const piece = board[row][col];
+                    if (piece && piece === piece.toLowerCase()) {
+                        const pieceMoves = getValidMoves(row, col);
+                        for (const move of pieceMoves) {
+                            moves.push({
+                                from: { row, col },
+                                to: move,
+                                piece: piece
+                            });
+                        }
+                    }
+                }
+            }
+            
+            if (moves.length > 0) {
+                const randomMove = moves[Math.floor(Math.random() * moves.length)];
+                const { from, to, piece } = randomMove;
+                
+                console.log(`کامپیوتر حرکت ${piece} از [${from.row},${from.col}] به [${to.row},${to.col}]`);
+                
+                board[to.row][to.col] = piece;
+                board[from.row][from.col] = '';
+                
+                currentPlayer = 'white';
+                renderBoard();
+                
+                console.log('نوبت شما (سفید)');
+            } else {
+                console.log('کامپیوتر حرکتی ندارد!');
+            }
+        }
+
+        // دریافت حرکات مجاز برای یک مهره
+        function getValidMoves(row, col) {
+            const piece = board[row][col];
+            if (!piece) return [];
+            
+            const moves = [];
+            const isWhite = piece === piece.toUpperCase();
+            const pieceType = piece.toLowerCase();
+            
+            console.log(`محاسبه حرکات مجاز برای ${piece} در [${row},${col}]`);
+            
+            // پیاده
+            if (pieceType === 'p') {
+                const direction = isWhite ? -1 : 1;
+                const startRow = isWhite ? 6 : 1;
+                
+                // حرکت به جلو
+                if (board[row + direction][col] === '') {
+                    moves.push({ row: row + direction, col });
+                    
+                    // حرکت دو خانه در شروع
+                    if (row === startRow && board[row + 2 * direction][col] === '') {
+                        moves.push({ row: row + 2 * direction, col });
+                    }
+                }
+                
+                // گرفتن مهره‌های حریف
+                for (const dc of [-1, 1]) {
+                    const newCol = col + dc;
+                    if (newCol >= 0 && newCol < 8) {
+                        const target = board[row + direction][newCol];
+                        if (target && (isWhite ? target === target.toLowerCase() : target === target.toUpperCase())) {
+                            moves.push({ row: row + direction, col: newCol });
+                        }
+                    }
+                }
+            }
+            
+            // رخ
+            else if (pieceType === 'r') {
+                const directions = [
+                    { dr: 1, dc: 0 }, { dr: -1, dc: 0 },
+                    { dr: 0, dc: 1 }, { dr: 0, dc: -1 }
+                ];
+                
+                for (const dir of directions) {
+                    for (let i = 1; i < 8; i++) {
+                        const newRow = row + i * dir.dr;
+                        const newCol = col + i * dir.dc;
+                        
+                        if (newRow < 0 || newRow > 7 || newCol < 0 || newCol > 7) break;
+                        
+                        if (board[newRow][newCol] === '') {
+                            moves.push({ row: newRow, col: newCol });
+                        } else {
+                            if ((isWhite && isBlack(board[newRow][newCol])) || 
+                                (!isWhite && isWhitePiece(board[newRow][newCol]))) {
+                                moves.push({ row: newRow, col: newCol });
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // اسب
+            else if (pieceType === 'n') {
+                const knightMoves = [
+                    { dr: 2, dc: 1 }, { dr: 2, dc: -1 },
+                    { dr: -2, dc: 1 }, { dr: -2, dc: -1 },
+                    { dr: 1, dc: 2 }, { dr: 1, dc: -2 },
+                    { dr: -1, dc: 2 }, { dr: -1, dc: -2 }
+                ];
+                
+                for (const move of knightMoves) {
+                    const newRow = row + move.dr;
+                    const newCol = col + move.dc;
+                    
+                    if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                        if (board[newRow][newCol] === '' || 
+                            (isWhite && isBlack(board[newRow][newCol])) || 
+                            (!isWhite && isWhitePiece(board[newRow][newCol]))) {
+                            moves.push({ row: newRow, col: newCol });
+                        }
+                    }
+                }
+            }
+            
+            // فیل
+            else if (pieceType === 'b') {
+                const directions = [
+                    { dr: 1, dc: 1 }, { dr: 1, dc: -1 },
+                    { dr: -1, dc: 1 }, { dr: -1, dc: -1 }
+                ];
+                
+                for (const dir of directions) {
+                    for (let i = 1; i < 8; i++) {
+                        const newRow = row + i * dir.dr;
+                        const newCol = col + i * dir.dc;
+                        
+                        if (newRow < 0 || newRow > 7 || newCol < 0 || newCol > 7) break;
+                        
+                        if (board[newRow][newCol] === '') {
+                            moves.push({ row: newRow, col: newCol });
+                        } else {
+                            if ((isWhite && isBlack(board[newRow][newCol])) || 
+                                (!isWhite && isWhitePiece(board[newRow][newCol]))) {
+                                moves.push({ row: newRow, col: newCol });
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // وزیر
+            else if (pieceType === 'q') {
+                // ترکیب حرکات رخ و فیل
+                const directions = [
+                    { dr: 1, dc: 0 }, { dr: -1, dc: 0 },
+                    { dr: 0, dc: 1 }, { dr: 0, dc: -1 },
+                    { dr: 1, dc: 1 }, { dr: 1, dc: -1 },
+                    { dr: -1, dc: 1 }, { dr: -1, dc: -1 }
+                ];
+                
+                for (const dir of directions) {
+                    for (let i = 1; i < 8; i++) {
+                        const newRow = row + i * dir.dr;
+                        const newCol = col + i * dir.dc;
+                        
+                        if (newRow < 0 || newRow > 7 || newCol < 0 || newCol > 7) break;
+                        
+                        if (board[newRow][newCol] === '') {
+                            moves.push({ row: newRow, col: newCol });
+                        } else {
+                            if ((isWhite && isBlack(board[newRow][newCol])) || 
+                                (!isWhite && isWhitePiece(board[newRow][newCol]))) {
+                                moves.push({ row: newRow, col: newCol });
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+            
+            // شاه
+            else if (pieceType === 'k') {
+                const kingMoves = [
+                    { dr: 1, dc: 0 }, { dr: -1, dc: 0 },
+                    { dr: 0, dc: 1 }, { dr: 0, dc: -1 },
+                    { dr: 1, dc: 1 }, { dr: 1, dc: -1 },
+                    { dr: -1, dc: 1 }, { dr: -1, dc: -1 }
+                ];
+                
+                for (const move of kingMoves) {
+                    const newRow = row + move.dr;
+                    const newCol = col + move.dc;
+                    
+                    if (newRow >= 0 && newRow < 8 && newCol >= 0 && newCol < 8) {
+                        if (board[newRow][newCol] === '' || 
+                            (isWhite && isBlack(board[newRow][newCol])) || 
+                            (!isWhite && isWhitePiece(board[newRow][newCol]))) {
+                            moves.push({ row: newRow, col: newCol });
+                        }
+                    }
+                }
+            }
+            
+            console.log(`حرکات مجاز برای ${piece} در [${row},${col}]:`, moves);
+            return moves;
+        }
+
+        // توابع کمکی
+        function isWhitePiece(p) {
+            return p === p.toUpperCase();
+        }
+
+        function isBlack(p) {
+            return p === p.toLowerCase();
+        }
+
+        // به روزرسانی ساعت
+        function updateClock() {
+            const now = new Date();
+            const timeString = now.toLocaleTimeString('fa-IR');
+            const dateString = now.toLocaleDateString('fa-IR');
+            document.getElementById('timeDisplay').textContent = `${timeString} - ${dateString}`;
+        }
+
+        // مقداردهی اولیه
+        function init() {
+            showRandomTip();
+            updateClock();
+            setInterval(updateClock, 1000);
+            
+            console.log('بازی با موفقیت بارگذاری شد');
+        }
+
+        window.onload = init;
+    </script>
+</body>
+</html>

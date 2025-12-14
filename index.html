@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بازی شطرنج - حسام الدین</title>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f3f4f6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+        }
+        .container {
+            text-align: center;
+            background: #ffffff;
+            border-radius: 10px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+            padding: 20px;
+            width: 300px;
+        }
+        h1 {
+            font-size: 24px;
+            margin: 0;
+        }
+        h2 {
+            font-size: 18px;
+            margin: 10px 0;
+        }
+        .button {
+            background-color: #0078d4;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            padding: 10px 15px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 15px;
+            transition: background-color 0.3s;
+        }
+        .button:hover {
+            background-color: #005a9e;
+        }
+        .settings {
+            margin-top: 20px;
+        }
+        .settings label {
+            display: block;
+            margin: 5px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>حسام الدین</h1>
+        <h2>Chess</h2>
+        <h3>نسخه 1.0</h3>
+        <a href="https://www.instagram.com/hossam_aldin" target="_blank">اینستاگرام من</a>
+        <div class="settings">
+            <label><input type="checkbox" id="dark-mode-toggle"> دارک مود</label>
+            <label>درجه سختی:
+                <select id="difficulty">
+                    <option value="easy">آسان</option>
+                    <option value="medium">متوسط</option>
+                    <option value="hard">سخت</option>
+                </select>
+            </label>
+        </div>
+        <button class="button" onclick="startGame()">شروع بازی</button>
+    </div>
+
+    <script>
+        function startGame() {
+            const difficulty = document.getElementById('difficulty').value;
+            const darkMode = document.getElementById('dark-mode-toggle').checked;
+            localStorage.setItem('difficulty', difficulty);
+            localStorage.setItem('darkMode', darkMode);
+            window.location.href = "chess.html"; // آدرس صفحه بازی شطرنج
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="fa">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProChessOne</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/chessboardjs@1.0.0/dist/chessboard.min.css" />
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma;
+      background: linear-gradient(to right, #0f2027, #203a43, #2c5364);
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+    }
+    h2 { margin-bottom: 5px; }
+    #board { margin: 20px auto; }
+    .controls { margin-top: 10px; }
+    button {
+      padding: 8px 16px;
+      margin: 5px;
+      font-size: 16px;
+      border: none;
+      border-radius: 8px;
+      background: #0078d7;
+      color: white;
+      cursor: pointer;
+    }
+    select {
+      padding: 5px;
+      font-size: 14px;
+      border-radius: 5px;
+    }
+    #status, #fen, #pgn { margin: 10px 0; font-size: 0.9em; }
+  </style>
+</head>
+<body>
+  <h2>🎮 ProChessOne</h2>
+  <div class="controls">
+    <label>سطح هوش مصنوعی:
+      <select id="difficulty">
+        <option value="1">آسان</option>
+        <option value="2">متوسط</option>
+        <option value="3">سخت</option>
+      </select>
+    </label>
+    <button onclick="startNewGame()">شروع بازی جدید</button>
+    <button onclick="undoMove()">برگشت حرکت</button>
+    <button onclick="getHint()">🔍 پیشنهاد حرکت</button>
+  </div>
+  
+  <div id="board" style="width: 400px"></div>
+  <div id="status"></div>
+  <div id="fen"></div>
+  <div id="pgn"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/chessboardjs@1.0.0/dist/chessboard.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/chess.js/0.13.4/chess.min.js"></script>
+  <script>
+    const boardEl = document.getElementById("board");
+    const statusEl = document.getElementById("status");
+    const fenEl = document.getElementById("fen");
+    const pgnEl = document.getElementById("pgn");
+
+    const game = new Chess();
+    let board;
+
+    function onDragStart(source, piece) {
+      if (game.game_over() || (game.turn() === 'w' && piece.search(/^b/) !== -1) || (game.turn() === 'b' && piece.search(/^w/) !== -1)) {
+        return false;
+      }
+    }
+
+    function onDrop(source, target) {
+      let move = game.move({ from: source, to: target, promotion: 'q' });
+      if (move === null) return 'snapback';
+      updateStatus();
+      window.setTimeout(() => makeAIMove(), 250);
+    }
+
+    function makeAIMove() {
+      if (game.game_over()) return;
+      let moves = game.moves();
+      let difficulty = parseInt(document.getElementById("difficulty").value);
+      let move = minimaxRoot(difficulty, true);
+      game.move(move);
+      board.position(game.fen());
+      updateStatus();
+    }
+
+    function updateStatus() {
+      let status = '';
+      let moveColor = game.turn() === 'w' ? 'سفید' : 'سیاه';
+      if (game.in_checkmate()) status = 'مات! ' + moveColor + ' باخت.';
+      else if (game.in_draw()) status = 'پات!';
+      else status = 'نوبت ' + moveColor + ' است.';
+      statusEl.innerHTML = status;
+      fenEl.innerHTML = 'FEN: ' + game.fen();
+      pgnEl.innerHTML = 'PGN: ' + game.pgn();
+    }
+
+    function startNewGame() {
+      game.reset();
+      board.start();
+      updateStatus();
+    }
+
+    function undoMove() {
+      game.undo();
+      board.position(game.fen());
+      updateStatus();
+    }
+
+    function getHint() {
+      let move = minimaxRoot(2, true);
+      alert("پیشنهاد حرکت: " + move.from + " → " + move.to);
+    }
+
+    function minimaxRoot(depth, isMaximisingPlayer) {
+      let newGameMoves = game.moves();
+      let bestMove = null;
+      let bestValue = -9999;
+      for (let i = 0; i < newGameMoves.length; i++) {
+        let move = newGameMoves[i];
+        game.move(move);
+        let value = minimax(depth - 1, -10000, 10000, !isMaximisingPlayer);
+        game.undo();
+        if (value >= bestValue) {
+          bestValue = value;
+          bestMove = move;
+        }
+      }
+      return game.move(bestMove);
+    }
+
+    function minimax(depth, alpha, beta, isMaximisingPlayer) {
+      if (depth === 0) {
+        return evaluateBoard(game.board());
+      }
+      let moves = game.moves();
+      if (isMaximisingPlayer) {
+        let bestMove = -9999;
+        for (let i = 0; i < moves.length; i++) {
+          game.move(moves[i]);
+          bestMove = Math.max(bestMove, minimax(depth - 1, alpha, beta, false));
+          game.undo();
+          alpha = Math.max(alpha, bestMove);
+          if (beta <= alpha) break;
+        }
+        return bestMove;
+      } else {
+        let bestMove = 9999;
+        for (let i = 0; i < moves.length; i++) {
+          game.move(moves[i]);
+          bestMove = Math.min(bestMove, minimax(depth - 1, alpha, beta, true));
+          game.undo();
+          beta = Math.min(beta, bestMove);
+          if (beta <= alpha) break;
+        }
+        return bestMove;
+      }
+    }
+
+    function evaluateBoard(board) {
+      const pieceValues = {
+        p: 10, n: 30, b: 30, r: 50, q: 90, k: 900
+      };
+      let totalEvaluation = 0;
+      for (let row of board) {
+        for (let piece of row) {
+          if (piece) {
+            let value = pieceValues[piece.type];
+            totalEvaluation += piece.color === 'w' ? value : -value;
+          }
+        }
+      }
+      return totalEvaluation;
+    }
+
+    board = Chessboard('board', {
+      draggable: true,
+      position: 'start',
+      onDragStart: onDragStart,
+      onDrop: onDrop
+    });
+    updateStatus();
+  </script>
+</body>
+</html>
